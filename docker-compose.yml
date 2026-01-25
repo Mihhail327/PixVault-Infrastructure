@@ -1,13 +1,13 @@
 services:
   backend:
-    build:
-      context: ./Projects/PixVault-Backend
-    image: pixvault-backend:1.0.0
+    # Используем твой образ из Docker Hub с тегом 1.0.1
+    image: mixas327/pixvault-backend:1.0.1
     container_name: pixvault-backend
     expose:
       - "8000"
     volumes:
-      - ./Projects/PixVault-Backend/uploads:/app/uploads
+      # Пути к папкам теперь ведут в корень инфраструктуры для удобства
+      - ./uploads:/app/uploads
       - ./backups:/app/backups
     env_file:
       - ./Projects/PixVault-Backend/.env
@@ -24,8 +24,9 @@ services:
       - "80:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./Projects/PixVault/public:/usr/share/nginx/html:ro  # Твой фронтенд тут
-      - ./Projects/PixVault-Backend/uploads:/app/uploads:ro
+      # Фронтенд берется из локальной папки Projects
+      - ./Projects/PixVault/public:/usr/share/nginx/html:ro
+      - ./uploads:/app/uploads:ro
     depends_on:
       - backend
     networks:
