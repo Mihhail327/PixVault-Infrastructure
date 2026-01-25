@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+.env
+
+# IDEs
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Специфично для проекта
+uploads/

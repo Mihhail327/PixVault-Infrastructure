@@ -1,31 +1,18 @@
-version: '3.8'
-
 services:
   backend:
     build:
-      context: ./Projects/PixVault  # Убедись, что папка называется именно так
+      context: ./Projects/PixVault-Backend
     image: pixvault-backend:1.0.0
     container_name: pixvault-backend
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     volumes:
-      - ./Projects/PixVault/uploads:/app/uploads
-      - ./backups:/app/backups  # Добавил, чтобы бэкапы сохранялись на хосте
+      - ./Projects/PixVault-Backend/uploads:/app/uploads
+      - ./backups:/app/backups
     env_file:
-      - ./Projects/PixVault/.env # Лучше брать переменные из файла
+      - ./Projects/PixVault-Backend/.env
     depends_on:
       - db
-    networks:
-      - pixvault-net
-    restart: always
-
-  frontend:
-    build:
-      context: ./Projects/PixVault
-    image: pixvault-frontend:1.0.0
-    container_name: pixvault-frontend
-    expose:
-      - "3000"
     networks:
       - pixvault-net
     restart: always
@@ -37,10 +24,10 @@ services:
       - "80:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./Projects/PixVault/uploads:/app/uploads:ro
+      - ./Projects/PixVault/public:/usr/share/nginx/html:ro  # Твой фронтенд тут
+      - ./Projects/PixVault-Backend/uploads:/app/uploads:ro
     depends_on:
       - backend
-      - frontend
     networks:
       - pixvault-net
     restart: always
@@ -48,17 +35,15 @@ services:
   db:
     image: postgres:15
     container_name: pixvault-db
-    restart: always
     environment:
       POSTGRES_USER: pixvault
       POSTGRES_PASSWORD: pixvault
       POSTGRES_DB: pixvault
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
       - pixvault-net
+    restart: always
 
 networks:
   pixvault-net:
